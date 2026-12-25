@@ -5,14 +5,12 @@
 <title>NEURAL ADMINS | Neural Health Monitoring</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<!-- Chart.js -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
 * { box-sizing: border-box; font-family: "Segoe UI", sans-serif; }
 body { margin: 0; background: #f4f6f9; }
 
-/* LOGIN */
 #loginPage {
   height: 100vh;
   display: flex;
@@ -46,7 +44,6 @@ body { margin: 0; background: #f4f6f9; }
   cursor: pointer;
 }
 
-/* DASHBOARD */
 #dashboard { display: none; }
 
 .sidebar {
@@ -102,7 +99,6 @@ body { margin: 0; background: #f4f6f9; }
 
 <body>
 
-<!-- LOGIN -->
 <div id="loginPage">
   <div class="login-box">
     <h2>🧠 NEURAL ADMINS</h2>
@@ -116,7 +112,6 @@ body { margin: 0; background: #f4f6f9; }
   </div>
 </div>
 
-<!-- DASHBOARD -->
 <div id="dashboard">
   <aside class="sidebar">
     <h2>🧠 NEURAL ADMINS</h2>
@@ -147,7 +142,6 @@ function login() {
   document.getElementById("dashboard").style.display = "block";
 }
 
-// ================= CHART =================
 let deviceOnline = false;
 let blinkCount = 0;
 let t = 0;
@@ -197,7 +191,6 @@ function hideDisconnected() {
   document.getElementById("statusText").innerText = "Online";
 }
 
-// ================= FETCH LOOP =================
 setInterval(() => {
   fetch("/data")
     .then(r => r.json())
