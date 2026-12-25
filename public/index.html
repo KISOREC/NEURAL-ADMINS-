@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NEURAL ADMINS | Neural Health Monitoring</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+* { box-sizing: border-box; font-family: "Segoe UI", sans-serif; }
+body { margin: 0; background: #f4f6f9; }
+
+/* LOGIN */
+#loginPage {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(120deg, #0b1c2d, #2a5298);
+  color: white;
+}
+.login-box {
+  background: rgba(255,255,255,0.12);
+  padding: 40px;
+  border-radius: 12px;
+  width: 320px;
+  text-align: center;
+}
+.login-box input, .login-box select {
+  width: 100%;
+  padding: 10px;
+  margin: 10px 0;
+  border-radius: 6px;
+  border: none;
+}
+.login-box button {
+  width: 100%;
+  padding: 10px;
+  background: #2ecc71;
+  border: none;
+  border-radius: 6px;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* DASHBOARD */
+#dashboard { display: none; }
+
+.sidebar {
+  width: 230px;
+  background: #0b1c2d;
+  min-height: 100vh;
+  color: white;
+  padding: 20px;
+  position: fixed;
+}
+.main {
+  margin-left: 250px;
+  padding: 20px;
+}
+
+.header {
+  background: linear-gradient(90deg, #1f3b57, #2a5298);
+  color: white;
+  padding: 20px;
+  border-radius: 10px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 15px;
+  margin: 20px 0;
+}
+.card {
+  padding: 20px;
+  border-radius: 10px;
+  color: white;
+  text-align: center;
+}
+.green { background: #2ecc71; }
+.blue { background: #3498db; }
+.yellow { background: #f1c40f; color: #333; }
+.red { background: #e74c3c; }
+
+.chart-box {
+  background: white;
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+#blinkAlert {
+  color: red;
+  font-weight: bold;
+  display: block;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage">
+  <div class="login-box">
+    <h2>🧠 NEURAL ADMINS</h2>
+    <select>
+      <option>Admin</option>
+      <option>Doctor</option>
+    </select>
+    <input placeholder="Username">
+    <input type="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+  <aside class="sidebar">
+    <h2>🧠 NEURAL ADMINS</h2>
+  </aside>
+
+  <main class="main">
+    <div class="header">
+      <h1>Neural Health Dashboard</h1>
+      <p>Wireless EEG / EOG Monitoring</p>
+    </div>
+
+    <section class="cards">
+      <div class="card green">Status<br><b id="statusText">Waiting</b></div>
+      <div class="card red">Blinks<br><b id="blinkCount">0</b></div>
+    </section>
+
+    <div class="chart-box">
+      <h3>Live EEG / EOG Signal</h3>
+      <canvas id="eegChart" height="120"></canvas>
+      <p id="blinkAlert">⚠ Waiting for device...</p>
+    </div>
+  </main>
+</div>
+
+<script>
+function login() {
+  document.getElementById("loginPage").style.display = "none";
+  document.getElementById("dashboard").style.display = "block";
+}
+
+// ================= CHART =================
+let deviceOnline = false;
+let blinkCount = 0;
+let t = 0;
+
+const ctx = document.getElementById("eegChart").getContext("2d");
+const eegChart = new Chart(ctx, {
+  type: "line",
+  data: {
+    labels: [],
+    datasets: [
+      {
+        label: "Signal",
+        data: [],
+        borderColor: "#3498db",
+        tension: 0.3
+      },
+      {
+        label: "Baseline",
+        data: [],
+        borderColor: "#2ecc71",
+        borderDash: [5,5]
+      }
+    ]
+  },
+  options: {
+    animation: false,
+    scales: {
+      y: { min: 0, max: 1023 }
+    }
+  }
+});
+
+function resetChart() {
+  eegChart.data.labels = [];
+  eegChart.data.datasets.forEach(ds => ds.data = []);
+  t = 0;
+  eegChart.update();
+}
+
+function showDisconnected() {
+  document.getElementById("blinkAlert").innerText = "⚠ Device Disconnected";
+  document.getElementById("statusText").innerText = "Offline";
+}
+
+function hideDisconnected() {
+  document.getElementById("blinkAlert").innerText = "";
+  document.getElementById("statusText").innerText = "Online";
+}
+
+// ================= FETCH LOOP =================
+setInterval(() => {
+  fetch("/data")
+    .then(r => r.json())
+    .then(d => {
+      if (!d || d.connected === false) {
+        deviceOnline = false;
+        showDisconnected();
+        return;
+      }
+
+      if (!deviceOnline) {
+        resetChart();
+        deviceOnline = true;
+      }
+
+      hideDisconnected();
+
+      eegChart.data.labels.push(t++);
+      eegChart.data.datasets[0].data.push(d.signal);
+      eegChart.data.datasets[1].data.push(d.baseline);
+
+      if (eegChart.data.labels.length > 60) {
+        eegChart.data.labels.shift();
+        eegChart.data.datasets.forEach(ds => ds.data.shift());
+      }
+
+      if (d.blink === 1) {
+        blinkCount++;
+        document.getElementById("blinkCount").innerText = blinkCount;
+      }
+
+      eegChart.update();
+    });
+}, 100);
+</script>
+
+</body>
+</html>
