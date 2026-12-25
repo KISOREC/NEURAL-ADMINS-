@@ -71,7 +71,6 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-        # Keyboard backup controls for testing while offline.
         elif event.type == pygame.KEYDOWN:
             if event.key == pygame.K_LEFT:
                 eye_state = "LEFT"
@@ -89,7 +88,6 @@ while running:
         current_blink = blink
         current_eye = eye_state
 
-    # Move once when a direction begins, with a short cooldown to prevent rapid repeats.
     now = time.monotonic()
     if current_eye in ("LEFT", "RIGHT") and now - last_move_time >= MOVE_COOLDOWN:
         if current_eye == "RIGHT":
@@ -104,7 +102,6 @@ while running:
                 col = len(keys[row]) - 1
         last_move_time = now
 
-    # Select only on a rising edge so one held blink doesn't type repeatedly.
     if current_blink and not last_blink_state:
         key = keys[row][col]
         print("Selected:", key)
