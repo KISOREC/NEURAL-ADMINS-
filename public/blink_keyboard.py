@@ -4,7 +4,6 @@ import time
 import socket
 import json
 
-# ================= SOCKET SETUP =================
 sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 sock.connect(("127.0.0.1", 9000))
 sock.setblocking(False)
@@ -14,7 +13,6 @@ move_left = False
 move_right = False
 blink_locked = False
 
-# ================= BLINK THREAD =================
 def eye_control():
     global blink, move_left, move_right
     buffer = ""
@@ -36,7 +34,6 @@ def eye_control():
 
 threading.Thread(target=eye_control, daemon=True).start()
 
-# ================= PYGAME =================
 pygame.init()
 WIDTH, HEIGHT = 1100, 650
 win = pygame.display.set_mode((WIDTH, HEIGHT))
@@ -48,16 +45,14 @@ small_font = pygame.font.SysFont("Segoe UI", 20)
 
 clock = pygame.time.Clock()
 
-# ================= COLORS =================
 BG = (10, 10, 25)
 KEY = (40, 40, 70)
 HOVER = (0, 200, 255)
 GLOW = (0, 255, 180)
 TEXT = (255, 255, 255)
 
-# ================= KEYBOARD =================
 keys = [
-    ["1","2","3","4","5","6","7","8","9","0"],   # 🔢 Numbers row
+    ["1","2","3","4","5","6","7","8","9","0"],  
     ["A","B","C","D","E","F","G"],
     ["H","I","J","K","L","M","N"],
     ["O","P","Q","R","S","T","U"],
@@ -75,15 +70,10 @@ typed_text = ""
 SLIDE_DELAY = 0.7
 last_move = time.time()
 
-# ================= DRAW FUNCTION =================
 def draw():
     win.fill(BG)
-
-    # ---------- TITLE ----------
     title = big_font.render("Blink Controlled Keyboard", True, GLOW)
     win.blit(title, (WIDTH//2 - title.get_width()//2, 10))
-
-    # ---------- TEXT BOX ----------
     box = pygame.Rect(50, 70, WIDTH - 100, 80)
     pygame.draw.rect(win, (20, 20, 40), box, border_radius=15)
     pygame.draw.rect(win, GLOW, box, 2, border_radius=15)
@@ -91,11 +81,9 @@ def draw():
     text_surface = big_font.render(typed_text, True, TEXT)
     win.blit(text_surface, (box.x + 10, box.y + 20))
 
-    # ---------- STATUS ----------
     status = small_font.render("Blink to select | Auto scanning active", True, (180,180,180))
     win.blit(status, (50, 160))
 
-    # ---------- KEYBOARD ----------
     start_x = 60
     start_y = 200
     key_w = 90
@@ -107,13 +95,11 @@ def draw():
             y = start_y + r * (key_h + 12)
 
             rect = pygame.Rect(x, y, key_w, key_h)
-
-            # Shadow
             shadow = rect.copy()
             shadow.y += 6
             pygame.draw.rect(win, (0,0,0), shadow, border_radius=12)
 
-            # Selected key
+            
             if r == row and c == col:
                 pygame.draw.rect(win, HOVER, rect, border_radius=12)
                 pygame.draw.rect(win, GLOW, rect, 3, border_radius=12)
@@ -128,8 +114,6 @@ def draw():
             ))
 
     pygame.display.update()
-
-# ================= MAIN LOOP =================
 running = True
 while running:
     clock.tick(60)
@@ -137,8 +121,6 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-
-    # ---------- AUTO SLIDE ----------
     if time.time() - last_move > SLIDE_DELAY:
         last_move = time.time()
 
@@ -154,7 +136,6 @@ while running:
 
             col = 0 if direction == 1 else len(keys[row]) - 1
 
-    # ---------- BLINK SELECT ----------
     if blink and not blink_locked:
         blink_locked = True
 
