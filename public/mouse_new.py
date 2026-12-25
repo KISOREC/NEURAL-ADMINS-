@@ -1,13 +1,11 @@
-
 import time
 import requests
 import pyautogui
 
-# ================= CONFIGURATION =================
 SERVER_URL = "http://127.0.0.1:3000/data"
 
-MOVE_PIXELS = 8       # Pixels per movement step
-POLL_INTERVAL = 0.03  # Poll interval in seconds
+MOVE_PIXELS = 8
+POLL_INTERVAL = 0.03
 pyautogui.FAILSAFE = True
 
 print("===================================")
@@ -64,3 +62,4 @@ except KeyboardInterrupt:
 
 finally:
     print("Program exited.")
+
